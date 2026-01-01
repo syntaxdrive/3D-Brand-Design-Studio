@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BrandForge Studio V5 | Precision Edition</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        html, body { height: 100%; width: 100%; margin: 0; overflow: hidden; background-color: #050505; color: white; font-family: system-ui, sans-serif; }
+        
+        /* LAYOUT LOCK */
+        #app-grid {
+            display: grid; height: 100%; width: 100%;
+            grid-template-rows: 60px 1fr auto;
+            grid-template-columns: 1fr;
+        }
+        @media (min-width: 1024px) {
+            #app-grid {
+                grid-template-rows: 60px 1fr;
+                grid-template-columns: 280px 1fr 340px;
+                grid-template-areas: "header header header" "sidebar canvas config";
+            }
+        }
+
+        #header-area { grid-area: header; }
+        #sidebar-area { grid-area: sidebar; display: none; }
+        #canvas-area { grid-area: canvas; position: relative; touch-action: none; }
+        #controls-area { grid-area: controls; }
+        
+        @media (min-width: 1024px) {
+            #sidebar-area { display: block; border-right: 1px solid #222; }
+            #controls-area { grid-area: config; border-left: 1px solid #222; }
+        }
+
+        .glass { background: #0a0a0a; border-top: 1px solid #222; }
+        @media (min-width: 1024px) { .glass { background: rgba(10,10,10,0.95); border-top: none; } }
+        
+        /* Custom Color Input */
+        input[type="color"] { -webkit-appearance: none; border: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; cursor: pointer; }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; border: 1px solid #444; }
+    </style>
+</head>
+<body>
+
+    <div id="app-grid">
+        
+        <header id="header-area" class="flex items-center justify-between px-6 border-b border-white/10 bg-[#0a0a0a] z-20">
+            <div class="flex items-center gap-2 font-bold tracking-tight text-lg">
+                <i data-lucide="box" class="text-blue-500 w-6"></i> BrandForge <span class="text-[10px] bg-blue-900 text-blue-200 px-1.5 py-0.5 rounded ml-2 uppercase tracking-wide">V5</span>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="window.clearStorage()" class="text-[10px] text-red-400 hover:text-red-300 transition px-3">Reset Data</button>
+                <button onclick="window.exportCanvas()" class="text-xs bg-white text-black px-5 py-2 rounded-full font-bold flex items-center gap-2 hover:bg-slate-200 transition">
+                    <i data-lucide="camera" class="w-4"></i> <span class="hidden sm:inline">Render</span>
+                </button>
+            </div>
+        </header>
+
+        <aside id="sidebar-area" class="bg-[#0a0a0a] flex flex-col p-4">
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Composition</div>
+            <div id="asset-list" class="space-y-2 overflow-y-auto flex-1"></div>
+        </aside>
+
+        <main id="canvas-area" class="bg-[#050505]">
+            <canvas id="webgl" class="block outline-none w-full h-full"></canvas>
+            <button class="lg:hidden absolute top-4 left-4 bg-black/50 backdrop-blur p-3 rounded-full border border-white/10 z-10" onclick="toggleMobileSheet()">
+                <i data-lucide="layers" class="text-white w-5 h-5"></i>
+            </button>
+        </main>
+
+        <section id="controls-area" class="glass z-20 flex flex-col h-auto max-h-[45vh] lg:max-h-full lg:h-full overflow-y-auto">
+            <div class="p-6 space-y-8">
+                
+                <div>
+                    <h3 class="text-[10px] font-bold uppercase text-slate-500 mb-4 flex items-center gap-2"><i data-lucide="palette" class="w-3"></i> Colors</h3>
+                    <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/5 mb-2">
+                        <div class="flex flex-col"><span class="text-xs font-bold">Primary</span><span class="text-[10px] text-slate-400">Outer Shell</span></div>
+                        <input type="color" id="col-primary" value="#ffffff">
+                    </div>
+                    <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/5">
+                        <div class="flex flex-col"><span class="text-xs font-bold">Secondary</span><span class="text-[10px] text-slate-400">Accents</span></div>
+                        <input type="color" id="col-secondary" value="#1a1a1a">
+                    </div>
+                </div>
+
+                <div class="h-px bg-white/10"></div>
+
+                <div>
+                    <h3 class="text-[10px] font-bold uppercase text-slate-500 mb-4 flex items-center gap-2"><i data-lucide="component" class="w-3"></i> Surface Wrap</h3>
+                    <div class="flex justify-between text-[10px] text-slate-400 mb-2"><span>Rough</span> <span>Glossy</span></div>
+                    <input type="range" id="roughness" min="0" max="1" step="0.05" class="w-full h-1 bg-slate-700 rounded-lg appearance-none mb-4">
+
+                    <div class="relative w-full border border-dashed border-slate-700 rounded-lg p-3 hover:bg-white/5 transition group cursor-pointer flex items-center gap-3">
+                        <input type="file" id="tex-upload" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div id="tex-preview" class="w-8 h-8 bg-slate-800 rounded flex items-center justify-center overflow-hidden"><i data-lucide="images" class="w-4 text-slate-500"></i></div>
+                        <div class="text-xs text-slate-400">Upload Texture <span class="block text-[9px] opacity-50">Wraps Outer Surface</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-[10px] font-bold uppercase text-slate-500 mb-4 flex items-center gap-2"><i data-lucide="image" class="w-3"></i> Logo Overlay</h3>
+                    <div class="relative w-full border border-dashed border-slate-700 rounded-lg p-3 hover:bg-white/5 transition group cursor-pointer flex items-center gap-3">
+                        <input type="file" id="decal-upload" accept="image/png" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div id="decal-preview" class="w-8 h-8 bg-slate-800 rounded flex items-center justify-center overflow-hidden"><i data-lucide="upload-cloud" class="w-4 text-blue-500"></i></div>
+                        <div class="text-xs text-slate-400">Upload Logo <span class="block text-[9px] opacity-50">Auto-Curves to fit</span></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <div id="mobile-sheet" class="fixed inset-0 z-50 pointer-events-none opacity-0 lg:hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="toggleMobileSheet()"></div>
+        <div class="absolute bottom-0 left-0 w-full bg-[#111] rounded-t-2xl p-6 pointer-events-auto transform translate-y-full transition-transform duration-300" id="mobile-sheet-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-sm uppercase tracking-widest">Assets</h3>
+                <button onclick="toggleMobileSheet()"><i data-lucide="x" class="w-5 text-slate-400"></i></button>
+            </div>
+            <div id="mobile-asset-list" class="space-y-2 max-h-[50vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+        lucide.createIcons();
+
+        // --- 1. PERSISTENCE LAYER ---
+        const LS_KEY = 'brandforge_v5_state';
+        
+        function loadState() {
+            const raw = localStorage.getItem(LS_KEY);
+            return raw ? JSON.parse(raw) : null;
+        }
+
+        function saveState() {
+            const state = {
+                assets: ASSETS_CONFIG.map(a => ({ id: a.id, active: a.active })),
+                primary: document.getElementById('col-primary').value,
+                secondary: document.getElementById('col-secondary').value,
+                roughness: document.getElementById('roughness').value
+            };
+            localStorage.setItem(LS_KEY, JSON.stringify(state));
+        }
+
+        window.clearStorage = () => {
+            if(confirm('Reset all settings?')) {
+                localStorage.removeItem(LS_KEY);
+                location.reload();
+            }
+        };
+
+        // --- 2. CONFIGURATION & SCENE ---
+        // Tuned positions to fix overlaps and floating
+        const ASSETS_CONFIG = [
+            { id: 'mug', name: 'Ceramic Mug', active: true, pos: [-0.6, 0.4, 0.4], rot: [0, -0.6, 0], scale: 1, builder: 'buildMug' },
+            { id: 'bag', name: 'Shopping Bag', active: true, pos: [0.6, 0.75, -0.3], rot: [0, -0.3, 0], scale: 1, builder: 'buildBag' },
+            { id: 'box', name: 'Shipping Box', active: true, pos: [-0.9, 0.5, -0.7], rot: [0, 0.3, 0], scale: 1, builder: 'buildBox' },
+            { id: 'phone', name: 'Smartphone', active: true, pos: [0.3, 0.045, 0.8], rot: [0, 0.1, 0], scale: 1, builder: 'buildPhone' },
+            { id: 'card', name: 'Business Cards', active: true, pos: [0.9, 0.015, 0.4], rot: [0, 0.4, 0], scale: 1, builder: 'buildCard' },
+            { id: 'notebook', name: 'Notebook', active: true, pos: [-0.3, 0.055, 1.2], rot: [0, 0.1, 0], scale: 1, builder: 'buildNotebook' }
+        ];
+
+        // Apply Persistence
+        const saved = loadState();
+        if(saved) {
+            saved.assets.forEach(s => {
+                const match = ASSETS_CONFIG.find(a => a.id === s.id);
+                if(match) match.active = s.active;
+            });
+        }
+
+        // Engine Init
+        const container = document.getElementById('canvas-area');
+        const canvas = document.querySelector('#webgl');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#050505');
+
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(0, 3.5, 6); // Raised slightly to see layout better
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.05; // Tight floor constraint
+
+        // Lighting
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        dirLight.position.set(3, 8, 5);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        scene.add(dirLight);
+
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.1 }));
+        plane.rotation.x = -Math.PI / 2;
+        plane.position.y = 0; // Precise Zero
+        plane.receiveShadow = true;
+        scene.add(plane);
+
+        // --- 3. BUILDERS (Precision Geometry) ---
+        const matPrimary = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.1 });
+        const matSecondary = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4, metalness: 0.3 });
+        const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.0, metalness: 0.9, clearcoat: 1.0 });
+        const matPaper = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.9, metalness: 0.0 });
+
+        const Builders = {
+            buildMug: () => {
+                const group = new THREE.Group();
+                // 1. Inner Shell (Clean White)
+                const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.79, 64, 1, true), matPrimary.clone());
+                inner.material.side = THREE.BackSide; // Render Inside
+                inner.position.y = 0.4;
+                inner.userData = { type: 'primary' }; // No texture
+                group.add(inner);
+
+                // 2. Outer Shell (Texture Surface)
+                const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.8, 64, 1, true), matPrimary.clone());
+                outer.position.y = 0.4;
+                outer.castShadow = true; outer.receiveShadow = true;
+                outer.userData = { type: 'primary', isSurface: true }; // Accepts Texture
+                group.add(outer);
+
+                // 3. Floor
+                const floor = new THREE.Mesh(new THREE.CircleGeometry(0.4, 64), matPrimary.clone());
+                floor.rotation.x = -Math.PI / 2;
+                floor.position.y = 0.01;
+                floor.userData = { type: 'primary' };
+                group.add(floor);
+
+                // 4. Handle
+                const handle = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.06, 16, 64, Math.PI), matSecondary.clone());
+                handle.position.set(0.4, 0.4, 0);
+                handle.rotation.set(0, 0, -Math.PI/2);
+                handle.castShadow = true;
+                handle.userData = { type: 'secondary' };
+                group.add(handle);
+                return group;
+            },
+
+            buildBag: () => {
+                const group = new THREE.Group();
+                const width = 1.0, height = 1.5, depth = 0.4;
+                
+                // We use simple planes for the bag to allow separate inner/outer materials easily
+                // Outer Plane (Textured)
+                const front = new THREE.Mesh(new THREE.PlaneGeometry(width, height), matPrimary.clone());
+                front.position.z = depth/2; front.position.y = height/2;
+                front.castShadow = true;
+                front.userData = { type: 'primary', isSurface: true };
+                group.add(front);
+
+                // Inner Plane (Clean)
+                const frontIn = new THREE.Mesh(new THREE.PlaneGeometry(width, height), matPrimary.clone());
+                frontIn.position.z = depth/2 - 0.001; frontIn.position.y = height/2;
+                frontIn.rotation.y = Math.PI; // Face In
+                frontIn.userData = { type: 'primary' };
+                group.add(frontIn);
+
+                // Do the same for Back...
+                const back = new THREE.Mesh(new THREE.PlaneGeometry(width, height), matPrimary.clone());
+                back.position.z = -depth/2; back.position.y = height/2; back.rotation.y = Math.PI;
+                back.castShadow = true;
+                back.userData = { type: 'primary', isSurface: true };
+                group.add(back);
+
+                // Sides
+                const left = new THREE.Mesh(new THREE.PlaneGeometry(depth, height), matPrimary.clone());
+                left.position.x = -width/2; left.position.y = height/2; left.rotation.y = -Math.PI/2;
+                left.userData = { type: 'primary', isSurface: true };
+                left.castShadow = true;
+                group.add(left);
+
+                const right = left.clone();
+                right.position.x = width/2; right.rotation.y = Math.PI/2;
+                group.add(right);
+
+                // Bottom
+                const bottom = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), matPrimary.clone());
+                bottom.rotation.x = -Math.PI/2; bottom.position.y = 0.01;
+                bottom.userData = { type: 'primary' };
+                bottom.receiveShadow = true;
+                group.add(bottom);
+
+                // Handles
+                const rope = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 16, 32, Math.PI), matSecondary.clone());
+                rope.position.set(0, height - 0.15, depth/2 + 0.02);
+                rope.userData = { type: 'secondary' };
+                group.add(rope);
+                const rope2 = rope.clone();
+                rope2.position.set(0, height - 0.15, -depth/2 - 0.02);
+                rope2.rotation.y = Math.PI;
+                group.add(rope2);
+
+                return group;
+            },
+
+            buildBox: () => {
+                const group = new THREE.Group();
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), matPrimary.clone());
+                mesh.position.y = 0.5; // Sit perfectly on floor
+                mesh.castShadow = true; mesh.receiveShadow = true;
+                mesh.userData = { type: 'primary', isSurface: true };
+                group.add(mesh);
+                return group;
+            },
+
+            buildPhone: () => {
+                const group = new THREE.Group();
+                // Body
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 1.5), matPrimary.clone());
+                body.position.y = 0.04;
+                body.castShadow = true; body.receiveShadow = true;
+                body.userData = { type: 'primary', isSurface: true }; // Back is textured
+                group.add(body);
+                
+                // Screen (Glass) - Raised to prevent Z-fighting glitch
+                const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.45), matGlass);
+                screen.rotation.x = -Math.PI/2;
+                screen.position.y = 0.081; 
+                group.add(screen);
+
+                // Camera Bump
+                const cam = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.02, 0.25), matSecondary.clone());
+                cam.position.set(0.18, 0.09, -0.55);
+                cam.userData = { type: 'secondary' };
+                group.add(cam);
+
+                return group;
+            },
+
+            buildCard: () => {
+                const group = new THREE.Group();
+                const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.01, 0.5), matPrimary.clone());
+                c1.position.y = 0.005;
+                c1.userData = { type: 'primary', isSurface: true };
+                c1.castShadow = true; c1.receiveShadow = true;
+                group.add(c1);
+                return group;
+            },
+
+            buildNotebook: () => {
+                const group = new THREE.Group();
+                const cover = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1.4), matPrimary.clone());
+                cover.position.y = 0.05;
+                cover.castShadow = true; cover.receiveShadow = true;
+                cover.userData = { type: 'primary', isSurface: true };
+                group.add(cover);
+
+                const pages = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 1.35), matPaper);
+                pages.position.set(0.02, 0.05, 0);
+                group.add(pages);
+
+                const band = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.12, 0.05), matSecondary.clone());
+                band.position.set(0, 0.05, 0.4);
+                band.userData = { type: 'secondary' };
+                group.add(band);
+                return group;
+            }
+        };
+
+        // --- 4. ENGINE LOGIC ---
+        const activeMeshes = new Map();
+        const textureLoader = new THREE.TextureLoader();
+
+        function toggleAsset(id, isActive) {
+            const config = ASSETS_CONFIG.find(a => a.id === id);
+            config.active = isActive;
+            saveState(); // Persist
+
+            if(!isActive) {
+                const mesh = activeMeshes.get(id);
+                if(mesh) { scene.remove(mesh); activeMeshes.delete(id); }
+            } else {
+                if(activeMeshes.has(id)) return;
+                const group = Builders[config.builder]();
+                
+                group.position.set(...config.pos);
+                group.rotation.set(...config.rot);
+                group.scale.setScalar(config.scale);
+                
+                // Restore Colors
+                updateMeshColors(group);
+                
+                group.scale.set(0,0,0);
+                scene.add(group);
+                activeMeshes.set(id, group);
+
+                let s = 0;
+                const anim = setInterval(() => { s += 0.1; group.scale.setScalar(config.scale * s); if(s >= 1) clearInterval(anim); }, 16);
+            }
+        }
+
+        // --- 5. UI & EVENTS ---
+        
+        // Render List
+        const listEl = document.getElementById('asset-list');
+        const mobListEl = document.getElementById('mobile-asset-list');
+
+        function renderList() {
+            const html = ASSETS_CONFIG.map(a => `
+                <div onclick="toggleAssetUI('${a.id}')" class="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5 hover:border-white/20 cursor-pointer group mb-2">
+                    <span class="text-xs font-semibold ${a.active ? 'text-white' : 'text-slate-500'} group-hover:text-white transition">${a.name}</span>
+                    <input type="checkbox" ${a.active ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded cursor-pointer pointer-events-none">
+                </div>
+            `).join('');
+            listEl.innerHTML = html;
+            mobListEl.innerHTML = html;
+        }
+
+        window.toggleAssetUI = (id) => {
+            const item = ASSETS_CONFIG.find(a => a.id === id);
+            toggleAsset(id, !item.active);
+            renderList();
+        };
+
+        // Inputs
+        const ui = {
+            primary: document.getElementById('col-primary'),
+            secondary: document.getElementById('col-secondary'),
+            roughness: document.getElementById('roughness'),
+            texUpload: document.getElementById('tex-upload'),
+            decalUpload: document.getElementById('decal-upload'),
+            texPreview: document.getElementById('tex-preview'),
+            decalPreview: document.getElementById('decal-preview')
+        };
+
+        // Restore UI from Save
+        if(saved) {
+            ui.primary.value = saved.primary || '#ffffff';
+            ui.secondary.value = saved.secondary || '#1a1a1a';
+            ui.roughness.value = saved.roughness || 0.3;
+        }
+
+        function updateMeshColors(group) {
+            group.traverse(c => {
+                if(c.userData.type === 'primary') c.material.color.set(ui.primary.value);
+                if(c.userData.type === 'secondary') c.material.color.set(ui.secondary.value);
+                if(c.isMesh) c.material.roughness = parseFloat(ui.roughness.value);
+            });
+        }
+
+        function updateAllColors() {
+            activeMeshes.forEach(g => updateMeshColors(g));
+            saveState();
+        }
+
+        ui.primary.addEventListener('input', updateAllColors);
+        ui.secondary.addEventListener('input', updateAllColors);
+        ui.roughness.addEventListener('input', updateAllColors);
+
+        // Texture Logic (Wraps Surface)
+        ui.texUpload.addEventListener('change', (e) => {
+            const f = e.target.files[0];
+            if(f) {
+                const url = URL.createObjectURL(f);
+                // Update Icon
+                ui.texPreview.innerHTML = `<img src="${url}" class="w-full h-full object-cover">`;
+                
+                textureLoader.load(url, (tex) => {
+                    // Fix Stretching
+                    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+                    tex.repeat.set(1, 1); // Reset
+                    
+                    activeMeshes.forEach(group => {
+                        group.traverse(child => {
+                            if(child.userData.type === 'primary' && child.userData.isSurface) {
+                                child.material.map = tex;
+                                child.material.needsUpdate = true;
+                            }
+                        });
+                    });
+                });
+            }
+        });
+
+        // Decal Logic (Overlays Surface)
+        ui.decalUpload.addEventListener('change', (e) => {
+            const f = e.target.files[0];
+            if(f) {
+                const url = URL.createObjectURL(f);
+                ui.decalPreview.innerHTML = `<img src="${url}" class="w-full h-full object-contain bg-white">`;
+
+                textureLoader.load(url, (tex) => {
+                    activeMeshes.forEach(group => {
+                        let target = null;
+                        // Find best surface
+                        group.traverse(child => { if(child.userData.isSurface) target = child; });
+                        
+                        if(target) {
+                            const decalMat = new THREE.MeshBasicMaterial({ 
+                                map: tex, transparent: true, depthTest: true, depthWrite: false, 
+                                polygonOffset: true, polygonOffsetFactor: -10 // Sit well above texture
+                            });
+                            
+                            // Adjust size based on object
+                            const decalGeo = new DecalGeometry(
+                                target, 
+                                new THREE.Vector3(0,0,0.51), // Just off center surface
+                                new THREE.Euler(0,0,0), 
+                                new THREE.Vector3(0.5, 0.5, 0.5)
+                            );
+                            const decal = new THREE.Mesh(decalGeo, decalMat);
+                            target.add(decal);
+                        }
+                    });
+                });
+            }
+        });
+
+        window.toggleMobileSheet = () => {
+            document.getElementById('mobile-sheet').classList.toggle('opacity-0');
+            document.getElementById('mobile-sheet').classList.toggle('pointer-events-none');
+            document.getElementById('mobile-sheet-content').classList.toggle('translate-y-full');
+        };
+
+        window.exportCanvas = () => {
+            renderer.render(scene, camera);
+            const l = document.createElement('a');
+            l.download = 'brandforge-render.png';
+            l.href = canvas.toDataURL('image/png');
+            l.click();
+        };
+
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        // Boot
+        ASSETS_CONFIG.forEach(a => { if(a.active) toggleAsset(a.id, true); });
+        renderList();
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+    </script>
+</body>
+</html>

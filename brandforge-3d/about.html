@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | BrandForge 3D</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind CSS CDN for utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/src/style.css">
+
+    <style>
+        body { font-family: 'Manrope', sans-serif; }
+        
+        /* Awwwards Polish: Noise & Glows */
+        .noise-bg {
+            position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        
+        .glow-text { text-shadow: 0 0 40px rgba(255,255,255,0.2); }
+        
+        /* Glass Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+
+<body class="bg-[#050505] text-white overflow-x-hidden selection:bg-white selection:text-black">
+    
+    <div class="noise-bg"></div>
+
+    <div class="fixed top-[-20%] left-[10%] w-[800px] h-[800px] bg-blue-600/10 blur-[140px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[5%] w-[600px] h-[600px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <nav class="fixed top-0 w-full z-40 border-b border-white/5 bg-[#050505]/80 backdrop-blur-md">
+        <div class="max-w-[1400px] mx-auto p-6 flex justify-between items-center">
+            <a href="/" class="flex items-center gap-3 font-semibold text-lg tracking-tight select-none hover:opacity-80 transition">
+                <div class="w-8 h-8 bg-white text-black flex items-center justify-center rounded-sm">
+                    <i data-lucide="box" class="w-4 h-4"></i>
+                </div>
+                BRANDFORGE
+            </a>
+            
+            <div class="flex items-center gap-4">
+                <a href="/about.html" class="text-xs font-bold uppercase tracking-widest text-white transition-colors">
+                    About
+                </a>
+                <a href="/" class="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-white transition-colors">
+                    Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="relative z-10 max-w-[1000px] mx-auto px-6 pt-32 pb-20">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200 mb-8">
+            <span class="w-1.5 h-1.5 bg-blue-400 rounded-full"></span>
+            Project Overview
+        </div>
+
+        <h1 class="text-5xl md:text-7xl font-light tracking-tighter leading-[0.9] mb-8 glow-text">
+            BrandForge 3D
+        </h1>
+
+        <p class="text-xl md:text-2xl text-slate-300 font-light leading-relaxed mb-12 max-w-3xl">
+            A professional-grade, browser-based studio designed to streamline the visualization of brand identity systems.
+        </p>
+
+        <div class="glass-panel p-8 md:p-12 rounded-3xl mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <i data-lucide="target" class="text-blue-400"></i>
+                The Core Mission
+            </h2>
+            <p class="text-slate-400 leading-relaxed text-lg">
+                To democratize high-end 3D product rendering. Traditional mockups are static PSD files that are hard to customize. BrandForge turns the browser into a live 3D compositing engine where a user can compose an entire scene (e.g., a hoodie next to a coffee mug), apply a single brand identity to all of them instantly, and export 4K studio shots.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+            <div class="glass-panel p-8 rounded-3xl">
+                <h3 class="text-xl font-bold mb-4 text-white">1. Real-Time Scene Composition</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                    Unlike standard mockup sites that limit you to one item at a time, BrandForge features a <strong>"Scene Composer"</strong> architecture.
+                </p>
+                <ul class="space-y-2 text-sm text-slate-500">
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Toggle System: Switch assets on/off actively.</li>
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Smart Layout: Auto-balanced aesthetic positions.</li>
+                </ul>
+            </div>
+
+            <div class="glass-panel p-8 rounded-3xl">
+                <h3 class="text-xl font-bold mb-4 text-white">2. The "Smart Decal" Engine</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                    Utilizes a custom projection algorithm (Three.js DecalGeometry) to wrap flat 2D assets onto complex 3D topography.
+                </p>
+                <ul class="space-y-2 text-sm text-slate-500">
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Texture Mapping: Handles transparency & blending.</li>
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Material Awareness: Adapts to matte vs glossy surfaces.</li>
+                </ul>
+            </div>
+
+            <div class="glass-panel p-8 rounded-3xl">
+                <h3 class="text-xl font-bold mb-4 text-white">3. Professional Asset Library</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                    A curated suite of industry-standard branding items.
+                </p>
+                <ul class="space-y-2 text-sm text-slate-500">
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Packaging: Shipping Boxes, Soda Cans.</li>
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Apparel: Heavyweight T-Shirts, Hoodies.</li>
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Stationery & Tech: Notebooks, Mugs, iPhones.</li>
+                </ul>
+            </div>
+
+            <div class="glass-panel p-8 rounded-3xl">
+                <h3 class="text-xl font-bold mb-4 text-white">4. The "Material Lab"</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                    Granular control over physical properties.
+                </p>
+                <ul class="space-y-2 text-sm text-slate-500">
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Base Material: Change body color independently.</li>
+                    <li class="flex gap-2"><span class="text-blue-400">•</span> Finish Control: Roughness & Metalness sliders.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="glass-panel p-8 md:p-12 rounded-3xl mb-12 border-l-4 border-l-blue-500">
+            <h3 class="text-xl font-bold mb-4 text-white">5. Client-Side 4K Export</h3>
+            <p class="text-slate-400 leading-relaxed">
+                The application runs entirely in the browser using WebGL. It captures the raw canvas buffer at a high pixel ratio (DPR 2.0+), allowing users to download <strong>print-ready PNGs</strong> instantly without waiting for a server-side render farm.
+            </p>
+        </div>
+
+        <div class="mb-12">
+            <h2 class="text-3xl font-light mb-8">Technical Stack</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="p-4 border border-white/10 rounded-xl text-center hover:bg-white/5 transition">
+                    <div class="font-bold text-white mb-1">Three.js</div>
+                    <div class="text-xs text-slate-500">Core Engine (WebGL)</div>
+                </div>
+                <div class="p-4 border border-white/10 rounded-xl text-center hover:bg-white/5 transition">
+                    <div class="font-bold text-white mb-1">GLTFLoader</div>
+                    <div class="text-xs text-slate-500">Asset Management</div>
+                </div>
+                <div class="p-4 border border-white/10 rounded-xl text-center hover:bg-white/5 transition">
+                    <div class="font-bold text-white mb-1">PBR</div>
+                    <div class="text-xs text-slate-500">Physically Based Rendering</div>
+                </div>
+                <div class="p-4 border border-white/10 rounded-xl text-center hover:bg-white/5 transition">
+                    <div class="font-bold text-white mb-1">Supabase</div>
+                    <div class="text-xs text-slate-500">Backend (Optional)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
+            <div>
+                <h2 class="text-2xl font-light mb-6">Use Cases</h2>
+                <ul class="space-y-4">
+                    <li class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-blue-400 font-bold text-sm">1</div>
+                        <div>
+                            <div class="font-bold text-white">Brand Identity Presentations</div>
+                            <div class="text-sm text-slate-500">Show logos live on multiple products simultaneously.</div>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-blue-400 font-bold text-sm">2</div>
+                        <div>
+                            <div class="font-bold text-white">E-Commerce Pre-Visualization</div>
+                            <div class="text-sm text-slate-500">Generate product photos before manufacturing.</div>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-blue-400 font-bold text-sm">3</div>
+                        <div>
+                            <div class="font-bold text-white">Portfolio Building</div>
+                            <div class="text-sm text-slate-500">Create "Awwwards-style" 3D case studies.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h2 class="text-2xl font-light mb-6">Future Roadmap</h2>
+                <div class="space-y-4">
+                    <div class="p-4 bg-white/5 rounded-xl border border-white/5">
+                        <div class="font-bold text-white mb-1">Drag-and-Drop Positioning</div>
+                        <div class="text-xs text-slate-500">Drag logos to specific spots on the model.</div>
+                    </div>
+                    <div class="p-4 bg-white/5 rounded-xl border border-white/5">
+                        <div class="font-bold text-white mb-1">Custom Backgrounds</div>
+                        <div class="text-xs text-slate-500">Upload custom backdrops or HDRI environments.</div>
+                    </div>
+                    <div class="p-4 bg-white/5 rounded-xl border border-white/5">
+                        <div class="font-bold text-white mb-1">Cloud Save</div>
+                        <div class="text-xs text-slate-500">Save projects to Supabase to return later.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <footer class="relative z-10 border-t border-white/10 bg-[#020202]">
+        <div class="max-w-[1400px] mx-auto p-12 flex flex-col md:flex-row justify-between items-center text-xs uppercase tracking-widest text-slate-600">
+            <span>© 2026 BrandForge Inc.</span>
+            <div class="flex gap-8 mt-4 md:mt-0">
+                <a href="/" class="hover:text-white transition">Home</a>
+                <a href="#" class="hover:text-white transition">Privacy</a>
+                <a href="#" class="hover:text-white transition">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
